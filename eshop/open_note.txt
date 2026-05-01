@@ -1,0 +1,12 @@
+How to actually open /adminhome
+Sign out the customer session:
+http://127.0.0.1:8000/logout
+(or Log out in the shop header.)
+
+Sign in as staff (only staff accounts have is_admin = 1):
+http://127.0.0.1:8000/admin/login
+e.g. seeded admin: admin@nodemart.local / admin123 (change after first login).
+
+Open http://127.0.0.1:8000/adminhome again — it should load the dashboard.
+
+You cannot use the customer Login page (/login) for the dashboard; the app logs staff out there if you use an admin email. Staff must use /admin/login.
