@@ -24,6 +24,8 @@ use App\Http\Controllers\Vendor\OrderController as VendorOrderController;
 Route::get('/', [StorefrontController::class, 'index'])->name('store.home');
 Route::get('/search', [StorefrontController::class, 'search'])->name('store.search');
 Route::get('/products/{product}', [StorefrontController::class, 'product'])->name('store.product');
+Route::get('/become-a-seller', [StorefrontController::class, 'showBecomeSeller'])->name('store.vendor.apply');
+Route::post('/become-a-seller', [StorefrontController::class, 'submitSellerApplication'])->name('store.vendor.apply.submit');
 
 // Wishlist — accessible to guests (session) and auth users (DB)
 Route::get('/wishlist', [WishlistController::class, 'index'])->name('store.wishlist');
@@ -119,7 +121,7 @@ Route::prefix('admin')->group(function ()
         Route::get('/list-coupons', [CouponController::class, 'index'])->name('list-coupons');
 
         // Vendor approvals
-        Route::get('vendors', [VendorApprovalController::class, 'index'])->middleware(['admin.permission:vendors,view'])->name('admin.vendors.index');
+        Route::get('vendors', [VendorApprovalController::class, 'index'])->middleware(['vendor.access'])->name('admin.vendors.index');
         Route::get('vendors/create', [VendorApprovalController::class, 'create'])->middleware(['vendor.access'])->name('admin.vendors.create');
         Route::post('vendors', [VendorApprovalController::class, 'store'])->middleware(['vendor.access'])->name('admin.vendors.store');
         Route::post('vendors/{vendorId}/approve', [VendorApprovalController::class, 'approve'])->middleware(['vendor.access'])->name('admin.vendors.approve');
@@ -194,9 +196,11 @@ Route::middleware(['admin', 'subadmin.identity:subadminId'])->prefix('subadmins/
     Route::get('/orders', [OrderController::class, 'index'])->middleware('admin.permission:orders,view')->name('subadmins.orders.index');
     Route::post('/orders/items/{itemId}/status', [OrderController::class, 'updateStatus'])->middleware('admin.permission:orders,edit')->name('subadmins.orders.items.status');
 
-    Route::get('/vendors', [VendorApprovalController::class, 'index'])->middleware('admin.permission:vendors,view')->name('subadmins.vendors.index');
+    Route::get('/vendors', [VendorApprovalController::class, 'index'])->middleware('admin.permission:vendors,full')->name('subadmins.vendors.index');
     Route::get('/vendors/create', [VendorApprovalController::class, 'create'])->middleware('admin.permission:vendors,full')->name('subadmins.vendors.create');
     Route::post('/vendors', [VendorApprovalController::class, 'store'])->middleware('admin.permission:vendors,full')->name('subadmins.vendors.store');
+    Route::post('/vendors/{vendorId}/approve', [VendorApprovalController::class, 'approve'])->middleware('admin.permission:vendors,full')->name('subadmins.vendors.approve');
+    Route::post('/vendors/{vendorId}/suspend', [VendorApprovalController::class, 'suspend'])->middleware('admin.permission:vendors,full')->name('subadmins.vendors.suspend');
     Route::post('/vendors/{vendorId}/toggle-status', [VendorApprovalController::class, 'toggleStatus'])->middleware('admin.permission:vendors,full')->name('subadmins.vendors.toggle_status');
     Route::post('/vendor-applications/{applicationId}/status', [VendorApprovalController::class, 'updateApplicationStatus'])->middleware('admin.permission:vendors,full')->name('subadmins.vendor_applications.status');
 });

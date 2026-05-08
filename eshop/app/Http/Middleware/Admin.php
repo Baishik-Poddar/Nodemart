@@ -20,6 +20,15 @@ class Admin
         {
             return redirect('/admin/login');
         }
+
+        $admin = Auth::guard('admin')->user();
+        if (
+            $admin->isVendor()
+            && ($request->is('admin*') || $request->is('subadmins*'))
+        ) {
+            abort(403, 'Vendors are not allowed to access admin or subadmin management areas.');
+        }
+
         return $next($request);
     }
 }

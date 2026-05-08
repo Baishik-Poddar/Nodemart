@@ -34,6 +34,8 @@
                                                 <th>Vendor</th>
                                                 <th>Qty</th>
                                                 <th>Price</th>
+                                                <th>Payment Method</th>
+                                                <th>Payment Status</th>
                                                 <th>Status</th>
                                                 <th>Update</th>
                                             </tr>
@@ -47,6 +49,8 @@
                                                     <td>{{ $item->vendor_id ?? '-' }}</td>
                                                     <td>{{ $item->product_qty }}</td>
                                                     <td>{{ $item->product_price }}</td>
+                                                    <td>{{ ucfirst((string) ($item->order->payment_method ?? '-')) }}</td>
+                                                    <td>{{ ucfirst((string) ($item->order->payment_status ?? '-')) }}</td>
                                                     <td>
                                                         <span class="badge bg-secondary">{{ $item->item_status }}</span>
                                                     </td>

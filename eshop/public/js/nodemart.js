@@ -70,6 +70,33 @@
     });
   }
 
+  function initMoreDropdown() {
+    var trigger = document.getElementById('nm-more-trigger');
+    var menu = document.getElementById('nm-more-menu');
+    if (!trigger || !menu) return;
+
+    function setOpen(isOpen) {
+      menu.classList.toggle('is-open', isOpen);
+      trigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    }
+
+    trigger.addEventListener('click', function (e) {
+      e.preventDefault();
+      var willOpen = !menu.classList.contains('is-open');
+      setOpen(willOpen);
+    });
+
+    document.addEventListener('click', function (e) {
+      if (!menu.contains(e.target) && !trigger.contains(e.target)) {
+        setOpen(false);
+      }
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') setOpen(false);
+    });
+  }
+
   function initProductViewToggle() {
     var root = document.getElementById('nm-product-area');
     if (!root) return;
@@ -102,6 +129,7 @@
       initTheme();
       initDrawer();
       initThemeToggle();
+      initMoreDropdown();
       initProductViewToggle();
       initHomeSlider();
     });
@@ -109,6 +137,7 @@
     initTheme();
     initDrawer();
     initThemeToggle();
+    initMoreDropdown();
     initProductViewToggle();
     initHomeSlider();
   }

@@ -5,10 +5,15 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Models\Banner;
 use App\Models\Product;
+use App\Services\Vendor\VendorOnboardingService;
 use Illuminate\Http\Request;
 
 class StorefrontController extends Controller
 {
+    public function __construct(private VendorOnboardingService $vendorOnboarding)
+    {
+    }
+
     public function index()
     {
         $categories = Category::orderBy('cname')->get();
@@ -104,5 +109,31 @@ class StorefrontController extends Controller
             'product' => $product,
             'relatedProducts' => $relatedProducts,
         ]);
+    }
+
+    public function showBecomeSeller()
+    {
+        $categories = Category::orderBy('cname')->get();
+        return view('store.become-seller', compact('categories'));
+    }
+
+    public function submitSellerApplication(Request $request)
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255', 'unique:vendor_applications,email', 'unique:admins,email'],
+            'mobile' => ['required', 'string', 'max:20'],
+            'password' => ['required', 'string', 'min:6', 'max:255'],
+            'shop_name' => ['nullable', 'string', 'max:255'],
+            'shop_contact' => ['nullable', 'string', 'max:255'],
+            'shop_address' => ['nullable', 'string', 'max:255'],
+            'gst_number' => ['required', 'string', 'max:100', 'unique:vendor_applications,gst_number', 'unique:vendor_profiles,gst_number'],
+            'pan_number' => ['required', 'string', 'max:100', 'unique:vendor_applications,pan_number', 'unique:vendor_profiles,pan_number'],
+        ]);
+
+        $this->vendorOnboarding->submitApplication($validated);
+
+        return redirect()->route('store.vendor.apply')
+            ->with('success', 'Your seller application has been submitted. Our team will contact you soon.');
     }
 }

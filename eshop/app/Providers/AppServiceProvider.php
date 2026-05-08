@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Models\Cart;
+use App\Models\OrderProduct;
 use App\Models\Wishlist;
 use App\Repositories\Contracts\CouponRepositoryInterface;
 use App\Repositories\Contracts\BannerRepositoryInterface;
@@ -51,6 +52,7 @@ class AppServiceProvider extends ServiceProvider
             $cartAmount         = 0.0;
             $wishlistCount      = 0;
             $wishlistProductIds = [];
+            $orderedProductIds  = [];
 
             if (Auth::check()) {
                 // Cart totals
@@ -64,6 +66,22 @@ class AppServiceProvider extends ServiceProvider
                 $dbWishlist         = Wishlist::where('user_id', Auth::id())->pluck('product_id')->toArray();
                 $wishlistCount      = count($dbWishlist);
                 $wishlistProductIds = $dbWishlist;
+
+                // Ordered products badge eligibility for product cards
+                $orderedProductIds = OrderProduct::query()
+                    ->select('order_products.product_id')
+                    ->join('orders', 'orders.id', '=', 'order_products.order_id')
+                    ->where('orders.user_id', Auth::id())
+                    ->where(function ($query) {
+                        $query->where('orders.payment_status', 'paid')
+                            ->orWhereIn('orders.payment_method', ['cod', 'pay_later']);
+                    })
+                    ->whereNotIn('orders.order_status', ['Cancelled', 'Returned', 'Payment Failed'])
+                    ->distinct()
+                    ->pluck('order_products.product_id')
+                    ->filter()
+                    ->values()
+                    ->toArray();
             } else {
                 // Wishlist from session (guest) — guard against session not started
                 try {
@@ -80,6 +98,7 @@ class AppServiceProvider extends ServiceProvider
             $view->with('headerCartAmount', $cartAmount);
             $view->with('headerWishlistCount', $wishlistCount);
             $view->with('wishlistProductIds', $wishlistProductIds);
+            $view->with('orderedProductIds', $orderedProductIds);
         });
     }
 }

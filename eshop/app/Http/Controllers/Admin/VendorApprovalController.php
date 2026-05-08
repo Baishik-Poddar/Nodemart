@@ -88,11 +88,6 @@ class VendorApprovalController extends Controller
     public function approve(int $vendorId)
     {
         $this->authorizeAdminAction('vendors', 'full');
-        $admin = auth()->guard('admin')->user();
-        if ($admin->isSubadmin() && !$admin->hasFullAccessForModules(['categories', 'products', 'vendors'])) {
-            abort(403, 'Access Denied: Full access required for vendor approval.');
-        }
-
         $vendor = Admin::query()->whereKey($vendorId)->where('role', 'vendor')->firstOrFail();
         $this->onboarding->approveVendor($vendor);
         return redirect()->back()->with('success_message', 'Vendor approved successfully.');
@@ -101,11 +96,6 @@ class VendorApprovalController extends Controller
     public function suspend(int $vendorId)
     {
         $this->authorizeAdminAction('vendors', 'full');
-        $admin = auth()->guard('admin')->user();
-        if ($admin->isSubadmin() && !$admin->hasFullAccessForModules(['categories', 'products', 'vendors'])) {
-            abort(403, 'Access Denied: Full access required for vendor suspension.');
-        }
-
         $vendor = Admin::query()->whereKey($vendorId)->where('role', 'vendor')->firstOrFail();
         $this->onboarding->suspendVendor($vendor);
         return redirect()->back()->with('success_message', 'Vendor suspended successfully.');

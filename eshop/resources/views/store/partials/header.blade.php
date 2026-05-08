@@ -71,6 +71,31 @@
                 <span class="nm-icon-label">Wishlist</span>
             </a>
 
+            <div class="nm-header-more">
+                <button type="button" class="nm-header-icon-btn nm-header-more__trigger" id="nm-more-trigger" aria-haspopup="true" aria-expanded="false">
+                    <i class="fas fa-angle-down" aria-hidden="true"></i>
+                    <span class="nm-icon-label">More</span>
+                </button>
+                <div class="nm-header-more__menu" id="nm-more-menu" role="menu" aria-label="More options">
+                    <a href="{{ route('store.vendor.apply') }}" role="menuitem">
+                        <i class="fas fa-store"></i>
+                        <span>Become a Seller</span>
+                    </a>
+                    <a href="{{ route('store.orders') }}" role="menuitem">
+                        <i class="fas fa-bell"></i>
+                        <span>Notification Settings</span>
+                    </a>
+                    <a href="tel:+910114567000" role="menuitem">
+                        <i class="fas fa-headset"></i>
+                        <span>24x7 Customer Care</span>
+                    </a>
+                    <a href="mailto:support@nodemart.in" role="menuitem">
+                        <i class="fas fa-bullhorn"></i>
+                        <span>Advertise on Nodemart</span>
+                    </a>
+                </div>
+            </div>
+
             {{-- Cart with badge --}}
             <a href="{{ route('store.cart') }}" class="nm-header-icon-btn nm-header-icon-btn--cart" aria-label="Shopping cart">
                 <span class="nm-icon-wrap">

@@ -124,6 +124,7 @@ class CheckoutController extends Controller
             'billing_state' => ['required', 'string', 'max:100'],
             'billing_country' => ['required', 'string', 'max:100'],
             'billing_pincode' => ['required', 'string', 'max:20'],
+            'payment_method' => ['required', 'in:online,cod,pay_later'],
         ]);
 
         DB::beginTransaction();
@@ -147,12 +148,15 @@ class CheckoutController extends Controller
                 $total += (float) $attribute->selling_price * $item->quantity;
             }
 
+            $paymentMethod = (string) $validated['payment_method'];
+            $isOnlinePayment = $paymentMethod === 'online';
+
             $order = Order::create([
                 'user_id' => $user->id,
                 'order_status' => 'Pending',
-                'payment_method' => 'online',
-                'payment_gateway' => 'razorpay',
-                'payment_status' => 'pending',
+                'payment_method' => $paymentMethod,
+                'payment_gateway' => $isOnlinePayment ? 'razorpay' : null,
+                'payment_status' => $isOnlinePayment ? 'pending' : 'due',
                 'grand_total' => $total,
                 'shipping_charges' => 0,
                 'coupon_amount' => 0,
@@ -194,9 +198,17 @@ class CheckoutController extends Controller
             return redirect()->route('store.cart')->with('msg', 'Unable to place order: '.$e->getMessage());
         }
 
-        $request->session()->put('LAST_ORDER_ID', $order->id);
+        if ($order->payment_method === 'online') {
+            $request->session()->put('LAST_ORDER_ID', $order->id);
+            return redirect()->route('store.prepayment');
+        }
 
-        return redirect()->route('store.prepayment');
+        return redirect()->route('store.orders.show', $order)->with(
+            'success',
+            $order->payment_method === 'cod'
+                ? 'Order placed successfully with Cash on Delivery.'
+                : 'Order placed successfully with Pay Later.'
+        );
     }
 
     public function prepayment()
@@ -228,6 +240,9 @@ class CheckoutController extends Controller
 
             if ($order->payment_status === 'paid') {
                 return response()->json(['message' => 'Order already paid.'], 422);
+            }
+            if ($order->payment_method !== 'online') {
+                return response()->json(['message' => 'Online payment is not enabled for this order.'], 422);
             }
 
             $amountPaise = (int) round((float) $order->items->sum(fn ($item) => $item->product_price * $item->product_qty) * 100);
@@ -356,13 +371,38 @@ class CheckoutController extends Controller
         return response()->json(['ok' => true]);
     }
 
-    public function orders()
+    public function orders(Request $request)
     {
         $categories = Category::orderBy('cname')->get();
         $orders = Order::withCount('items')
+            ->with(['items.product.attributes'])
             ->where('user_id', Auth::id())
+            ->when($request->filled('q'), function ($query) use ($request) {
+                $query->where(function ($inner) use ($request) {
+                    $search = trim((string) $request->input('q'));
+                    $inner->where('id', $search)
+                        ->orWhere('billing_name', 'like', "%{$search}%")
+                        ->orWhere('billing_email', 'like', "%{$search}%");
+                });
+            })
+            ->when($request->filled('payment_status'), function ($query) use ($request) {
+                $query->where('payment_status', (string) $request->input('payment_status'));
+            })
+            ->when($request->filled('order_time'), function ($query) use ($request) {
+                $orderTime = (string) $request->input('order_time');
+                if ($orderTime === 'last_30_days') {
+                    $query->where('created_at', '>=', now()->subDays(30));
+                } elseif ($orderTime === '2024') {
+                    $query->whereYear('created_at', 2024);
+                } elseif ($orderTime === '2023') {
+                    $query->whereYear('created_at', 2023);
+                } elseif ($orderTime === 'older') {
+                    $query->where('created_at', '<', now()->subYears(3));
+                }
+            })
             ->latest()
             ->paginate(10);
+        $orders->appends($request->only(['q', 'payment_status', 'order_time']));
 
         return view('store.orders', compact('orders', 'categories'));
     }
@@ -372,7 +412,7 @@ class CheckoutController extends Controller
         abort_if($order->user_id !== Auth::id(), 403);
 
         $categories = Category::orderBy('cname')->get();
-        $order->load('items.product');
+        $order->load(['items.product.attributes']);
 
         return view('store.order-details', compact('order', 'categories'));
     }
@@ -380,6 +420,9 @@ class CheckoutController extends Controller
     public function retryPayment(Order $order, Request $request)
     {
         abort_if($order->user_id !== Auth::id(), 403);
+        if ($order->payment_method !== 'online') {
+            return back()->with('info', 'Retry payment is only available for online orders.');
+        }
         if ($order->payment_status === 'paid') {
             return back()->with('info', 'Order is already paid.');
         }

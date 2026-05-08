@@ -13,8 +13,18 @@ class VendorApplication extends Model
         'name',
         'email',
         'mobile',
+        'password',
+        'shop_name',
+        'shop_contact',
+        'shop_address',
+        'gst_number',
+        'pan_number',
         'email_verified_at',
         'status',
+    ];
+
+    protected $hidden = [
+        'password',
     ];
 
     protected $casts = [

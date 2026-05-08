@@ -49,4 +49,17 @@ class Order extends Model
     {
         return $this->hasMany(OrderProduct::class);
     }
+
+    public function qualifiesForOrderedTag(): bool
+    {
+        if ($this->payment_status === 'paid') {
+            return true;
+        }
+
+        if (in_array($this->payment_method, ['cod', 'pay_later'], true)) {
+            return !in_array(strtolower((string) $this->order_status), ['cancelled', 'returned', 'payment failed'], true);
+        }
+
+        return false;
+    }
 }

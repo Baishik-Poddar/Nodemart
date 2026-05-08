@@ -19,6 +19,12 @@ class VendorOnboardingService
             'name' => $data['name'],
             'email' => $data['email'],
             'mobile' => $data['mobile'],
+            'password' => Hash::make($data['password']),
+            'shop_name' => $data['shop_name'] ?? null,
+            'shop_contact' => $data['shop_contact'] ?? null,
+            'shop_address' => $data['shop_address'] ?? null,
+            'gst_number' => $data['gst_number'],
+            'pan_number' => $data['pan_number'],
             'status' => 0,
         ]);
     }

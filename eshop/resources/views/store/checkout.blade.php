@@ -18,7 +18,22 @@
                 <input type="text" name="billing_state" value="{{ old('billing_state', $user->state) }}" placeholder="State" required>
                 <input type="text" name="billing_country" value="{{ old('billing_country', $user->country ?: 'India') }}" placeholder="Country" required>
                 <input type="text" name="billing_pincode" value="{{ old('billing_pincode', $user->pincode) }}" placeholder="Pincode" required>
-                <button type="submit" class="nm-btn nm-btn--primary">Place Order & Continue Payment</button>
+                <div class="nm-payment-methods">
+                    <h3>Select Payment Method</h3>
+                    <label>
+                        <input type="radio" name="payment_method" value="online" {{ old('payment_method', 'online') === 'online' ? 'checked' : '' }}>
+                        Online Payment (Razorpay)
+                    </label>
+                    <label>
+                        <input type="radio" name="payment_method" value="cod" {{ old('payment_method') === 'cod' ? 'checked' : '' }}>
+                        Cash on Delivery
+                    </label>
+                    <label>
+                        <input type="radio" name="payment_method" value="pay_later" {{ old('payment_method') === 'pay_later' ? 'checked' : '' }}>
+                        Pay Later
+                    </label>
+                </div>
+                <button type="submit" class="nm-btn nm-btn--primary">Place Order</button>
             </form>
         </section>
 

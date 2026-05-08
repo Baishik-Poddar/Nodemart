@@ -8,6 +8,7 @@
     $discount = $maxMrp > 0 ? (int) round((($maxMrp - $minPrice) / $maxMrp) * 100) : 0;
     $inStock  = (int) $product->attributes->sum('stock') > 0;
     $inWishlist = in_array($product->id, $wishlistProductIds ?? [], true);
+    $isOrdered = in_array($product->id, $orderedProductIds ?? [], true);
 @endphp
 <li class="nm-product-card">
     <a href="{{ route('store.product', $product) }}" class="nm-product-card__anchor">
@@ -20,6 +21,9 @@
         </div>
         <div class="nm-product-card__body">
             <h3 class="nm-product-card__name">{{ $product->name }}</h3>
+            @if($isOrdered)
+                <span class="nm-product-card__ordered-tag">Ordered</span>
+            @endif
             <p class="nm-product-card__cat">{{ $product->category->cname ?? '' }}</p>
             <div class="nm-product-card__price-row">
                 <p class="nm-product-card__price">₹{{ number_format($minPrice, 2) }}</p>

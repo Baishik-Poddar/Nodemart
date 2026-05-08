@@ -111,6 +111,11 @@
                                                         <th>Name</th>
                                                         <th>Email</th>
                                                         <th>Mobile</th>
+                                                        <th>Shop Name</th>
+                                                        <th>Shop Contact</th>
+                                                        <th>Shop Address</th>
+                                                        <th>GST Number</th>
+                                                        <th>PAN Number</th>
                                                         <th>Status</th>
                                                         <th>Actions</th>
                                                     </tr>
@@ -122,6 +127,11 @@
                                                             <td>{{ $app->name }}</td>
                                                             <td>{{ $app->email }}</td>
                                                             <td>{{ $app->mobile }}</td>
+                                                            <td>{{ $app->shop_name ?: '-' }}</td>
+                                                            <td>{{ $app->shop_contact ?: '-' }}</td>
+                                                            <td>{{ $app->shop_address ?: '-' }}</td>
+                                                            <td>{{ $app->gst_number ?: '-' }}</td>
+                                                            <td>{{ $app->pan_number ?: '-' }}</td>
                                                             <td>
                                                                 <span class="badge {{ (int) $app->status === 1 ? 'bg-success' : ((int) $app->status === 2 ? 'bg-danger' : 'bg-warning text-dark') }}">
                                                                     {{ (int) $app->status === 1 ? 'Approved' : ((int) $app->status === 2 ? 'Rejected' : 'Pending') }}
