@@ -53,14 +53,15 @@ class RoleAuthController extends Controller
             return redirect()->to($this->authenticatedAdminDashboardUrl());
         }
 
-        [$rememberEmailCookie, ] = $this->rememberCookieNames($role);
+        [$rememberEmailCookie, $rememberPasswordCookie, $rememberFlagCookie] = $this->rememberCookieNames($role);
 
         return view('admin.login', [
             'loginActionRoute' => $actionRoute,
             'loginTitle' => $title,
             'rememberCookies' => true,
             'rememberedEmail' => request()->cookie($rememberEmailCookie, ''),
-            'rememberChecked' => request()->cookie($rememberEmailCookie) !== null,
+            'rememberedPassword' => request()->cookie($rememberPasswordCookie, ''),
+            'rememberChecked' => request()->cookie($rememberFlagCookie) === '1',
             'role' => $role,
         ]);
     }
@@ -79,7 +80,7 @@ class RoleAuthController extends Controller
         }
 
         $response = redirect()->to($this->authenticatedAdminDashboardUrl());
-        return $this->attachRememberCookies($response, $expectedRole, $credentials['email'], $remember);
+        return $this->attachRememberCookies($response, $expectedRole, $credentials['email'], $credentials['password'], $remember);
     }
 
     private function authenticatedAdminDashboardUrl(): string
@@ -102,22 +103,25 @@ class RoleAuthController extends Controller
     {
         return [
             "remember_login_{$role}_email",
+            "remember_login_{$role}_password",
             "remember_login_{$role}_flag",
         ];
     }
 
-    private function attachRememberCookies(RedirectResponse $response, string $role, string $email, bool $remember): RedirectResponse
+    private function attachRememberCookies(RedirectResponse $response, string $role, string $email, string $password, bool $remember): RedirectResponse
     {
-        [$emailCookie, $flagCookie] = $this->rememberCookieNames($role);
+        [$emailCookie, $passwordCookie, $flagCookie] = $this->rememberCookieNames($role);
         $minutes = 60 * 24 * 5;
 
         if ($remember) {
             $response->withCookie(cookie($emailCookie, $email, $minutes, null, null, false, true, false, 'Lax'));
+            $response->withCookie(cookie($passwordCookie, $password, $minutes, null, null, false, true, false, 'Lax'));
             $response->withCookie(cookie($flagCookie, '1', $minutes, null, null, false, true, false, 'Lax'));
             return $response;
         }
 
         $response->withCookie(Cookie::forget($emailCookie));
+        $response->withCookie(Cookie::forget($passwordCookie));
         $response->withCookie(Cookie::forget($flagCookie));
         return $response;
     }

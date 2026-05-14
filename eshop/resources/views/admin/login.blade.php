@@ -38,7 +38,8 @@
                                         <label>Email address</label>
                                     </div>
                                     <div class="form-floating mb-3">
-                                        <input class="form-control" name="password" type="password" placeholder="Password" autocomplete="current-password" />
+                                        <input class="form-control" name="password" type="password" placeholder="Password" autocomplete="current-password"
+                                            value="{{ old('password', $rememberedPassword ?? '') }}" />
                                         <label>Password</label>
                                     </div>
                                     @if($rememberCookies ?? true)

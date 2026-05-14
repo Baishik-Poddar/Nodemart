@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 use App\Models\Category;
+use App\Models\Product;
 use Illuminate\Http\Request;
 
 class Crudc extends Controller
@@ -9,7 +10,28 @@ class Crudc extends Controller
     // Homepages
     public function display_home()
     {
-        return view("a");
+        $vendorProductSummary = Product::query()
+            ->selectRaw('vendor_id, SUM(CASE WHEN status = 0 THEN 1 ELSE 0 END) as pending_count, SUM(CASE WHEN status = 1 THEN 1 ELSE 0 END) as approved_count')
+            ->where('vendor_id', '>', 0)
+            ->groupBy('vendor_id')
+            ->orderByDesc('pending_count')
+            ->with('vendor.vendorProfile')
+            ->get();
+
+        $platformPendingCount = Product::query()->where('vendor_id', 0)->where('status', 0)->count();
+        $platformApprovedCount = Product::query()->where('vendor_id', 0)->where('status', 1)->count();
+        $totalPendingProducts = Product::query()->where('status', 0)->count();
+        $totalApprovedProducts = Product::query()->where('status', 1)->count();
+        $totalRejectedProducts = Product::query()->where('status', 2)->count();
+
+        return view("a", compact(
+            'vendorProductSummary',
+            'platformPendingCount',
+            'platformApprovedCount',
+            'totalPendingProducts',
+            'totalApprovedProducts',
+            'totalRejectedProducts'
+        ));
     }
     // Categories
     public function addcategory()

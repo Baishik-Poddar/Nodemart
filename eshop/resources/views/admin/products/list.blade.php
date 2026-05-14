@@ -74,6 +74,8 @@
                                                         <th>Owner</th>
                                                         <th>Managed By</th>
                                                         <th>Variants Price Range</th>
+                                                        <th>Variants</th>
+                                                        <th>Total Stock</th>
                                                         <th>Status</th>
                                                         <th>Actions</th>
                                                     </tr>
@@ -83,6 +85,13 @@
                                                         @php
                                                             $minPrice = $product->attributes->min('selling_price');
                                                             $maxPrice = $product->attributes->max('selling_price');
+                                                            $activeVariants = $product->attributes->where('status', true);
+                                                            $activeVariantCount = $activeVariants->count();
+                                                            $totalStock = (int) $activeVariants->sum('stock');
+                                                            $variantSummary = $activeVariants->map(function ($variant) {
+                                                                $name = $variant->variant_name ?: ($variant->color ?: 'Default');
+                                                                return $name . ' (' . (int) $variant->stock . ')';
+                                                            })->implode(', ');
                                                             $editRoute = $isSubadminRoute
                                                                 ? route('subadmins.products.edit', ['subadminId' => $adminUser->id, 'product' => $product->id])
                                                                 : route('products.edit', $product->id);
@@ -115,6 +124,8 @@
                                                                     -
                                                                 @endif
                                                             </td>
+                                                            <td title="{{ $variantSummary ?: '-' }}">{{ $activeVariantCount }}</td>
+                                                            <td>{{ $totalStock }}</td>
                                                             <td class="product-status-cell">
                                                                 <span class="badge {{ (int) $product->status === 1 ? 'bg-success' : ((int) $product->status === 2 ? 'bg-danger' : 'bg-warning text-dark') }} product-status-badge">
                                                                     {{ (int) $product->status === 1 ? 'Approved' : ((int) $product->status === 2 ? 'Rejected' : 'Pending') }}

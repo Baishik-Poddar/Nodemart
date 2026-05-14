@@ -34,6 +34,8 @@
                                                 <th>Name</th>
                                                 <th>Category</th>
                                                 <th>Variants Price Range</th>
+                                                <th>Variants</th>
+                                                <th>Total Stock</th>
                                                 <th>Status</th>
                                                 <th>Actions</th>
                                             </tr>
@@ -43,6 +45,13 @@
                                                 @php
                                                     $minPrice = $product->attributes->min('selling_price');
                                                     $maxPrice = $product->attributes->max('selling_price');
+                                                    $activeVariants = $product->attributes->where('status', true);
+                                                    $activeVariantCount = $activeVariants->count();
+                                                    $totalStock = (int) $activeVariants->sum('stock');
+                                                    $variantSummary = $activeVariants->map(function ($variant) {
+                                                        $name = $variant->variant_name ?: ($variant->color ?: 'Default');
+                                                        return $name . ' (' . (int) $variant->stock . ')';
+                                                    })->implode(', ');
                                                 @endphp
                                                 <tr>
                                                     <td>{{ $product->name }}</td>
@@ -54,6 +63,8 @@
                                                             -
                                                         @endif
                                                     </td>
+                                                    <td title="{{ $variantSummary ?: '-' }}">{{ $activeVariantCount }}</td>
+                                                    <td>{{ $totalStock }}</td>
                                                     <td>
                                                         @if((int) $product->status === 1)
                                                             <span class="badge bg-success">Approved</span>

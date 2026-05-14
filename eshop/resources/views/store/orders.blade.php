@@ -14,7 +14,7 @@
                 <form method="get" action="{{ route('store.orders') }}" class="nm-orders-filter-form">
                     <label>
                         Search your orders
-                        <input type="text" name="q" value="{{ request('q') }}" placeholder="Search by order id, name, email">
+                        <input type="text" name="q" value="{{ request('q') }}" placeholder="Search by name or email">
                     </label>
                     <label>
                         Payment status
@@ -55,7 +55,7 @@
                         <div class="nm-order-card__product">
                             <img src="{{ $productImage }}" alt="{{ $primaryItem?->product_name ?? 'Product' }}" loading="lazy">
                             <div>
-                                <h3>{{ $primaryItem?->product_name ?? ('Order #' . $order->id) }}</h3>
+                                <h3>{{ $primaryItem?->product_name ?? 'Order Item' }}</h3>
                                 <p class="nm-order-card__subtext">Color: {{ $primaryItem?->product_color ?: 'Default' }}</p>
                                 @if($order->items_count > 1)
                                     <p class="nm-order-card__subtext">+{{ $order->items_count - 1 }} more item(s)</p>

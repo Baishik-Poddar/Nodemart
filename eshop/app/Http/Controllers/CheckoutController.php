@@ -37,6 +37,7 @@ class CheckoutController extends Controller
         $validated = $request->validate([
             'attribute_id' => ['required', 'integer', 'exists:product_attributes,id'],
             'quantity' => ['required', 'integer', 'min:1', 'max:10'],
+            'submit_action' => ['nullable', 'in:add_to_cart,buy_now'],
         ]);
 
         $attribute = ProductAttribute::where('id', $validated['attribute_id'])
@@ -65,6 +66,10 @@ class CheckoutController extends Controller
                 'product_attribute_id' => $attribute->id,
                 'quantity' => (int) $validated['quantity'],
             ]);
+        }
+
+        if (($validated['submit_action'] ?? null) === 'buy_now') {
+            return redirect()->route('store.checkout');
         }
 
         return back()->with('success', 'Item added to cart.');
@@ -188,7 +193,14 @@ class CheckoutController extends Controller
                     'item_status' => 'Pending',
                 ]);
 
-                $attribute->decrement('stock', $item->quantity);
+                $affected = ProductAttribute::query()
+                    ->where('id', $attribute?->id)
+                    ->where('stock', '>=', (int) $item->quantity)
+                    ->decrement('stock', (int) $item->quantity);
+
+                if ($affected === 0) {
+                    throw new \RuntimeException("Stock issue for {$item->product?->name}");
+                }
             }
 
             Cart::where('user_id', $user->id)->delete();

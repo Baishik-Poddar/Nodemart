@@ -1,6 +1,6 @@
 @extends('layouts.nodemart')
 
-@section('title', 'Order #'.$order->id)
+@section('title', 'Order Details')
 
 @section('content')
     @php
@@ -15,18 +15,17 @@
     <nav class="nm-breadcrumb" aria-label="Breadcrumb">
         <a href="{{ route('store.orders') }}">My Orders</a>
         <span aria-hidden="true">→</span>
-        <span>Order #{{ $order->id }}</span>
+        <span>Order Details</span>
     </nav>
 
-    <h1 class="nm-page-title">Order #{{ $order->id }}</h1>
+    <h1 class="nm-page-title">Order Details</h1>
 
     <section class="nm-order-details-layout">
         <div class="nm-order-details-left">
             <article class="nm-order-item nm-order-item--hero">
                 <div class="nm-order-hero__meta">
-                    <h3>{{ $primaryItem?->product_name ?? ('Order #' . $order->id) }}</h3>
+                    <h3>{{ $primaryItem?->product_name ?? 'Order Item' }}</h3>
                     <p>{{ $primaryItem?->product_color ?: 'Default' }}</p>
-                    <p class="nm-order-hero__seller">Order ID: #{{ $order->id }}</p>
                     <div class="nm-order-hero__price">₹{{ number_format((float) ($primaryItem?->product_price ?? $order->grand_total), 2) }}</div>
                 </div>
                 <img src="{{ $productImage }}" alt="{{ $primaryItem?->product_name ?? 'Product' }}" loading="lazy">

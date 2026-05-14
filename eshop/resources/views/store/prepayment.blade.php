@@ -4,7 +4,7 @@
 
 @section('content')
     <h1 class="nm-page-title">Complete Payment</h1>
-    <p>Order #{{ $order->id }} - Pay ₹{{ number_format((float) $order->grand_total, 2) }}</p>
+    <p>Pay ₹{{ number_format((float) $order->grand_total, 2) }}</p>
     <button id="rzp-pay-btn" class="nm-btn nm-btn--warn">Pay with Razorpay</button>
     <p id="nm-payment-message" class="nm-payment-message"></p>
 @endsection
