@@ -28,6 +28,13 @@
                             <li class="breadcrumb-item"><a href="{{route('display_home')}}">Dashboard</a></li>
                             <li class="breadcrumb-item active">Tables</li>
                         </ol>
+
+                        @if(session('success_message'))
+                            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                                {{ session('success_message') }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        @endif
                         
                         <div class="card mb-4">
                             <div class="card-header">
@@ -98,6 +105,12 @@
                                 </div>
                             </div>
                         </div>
+
+                        @include('admin.partials.staff-password-reset-section', [
+                            'staffSubadminPasswordResets' => $staffSubadminPasswordResets,
+                            'staffVendorPasswordResets' => $staffVendorPasswordResets,
+                            'staffPasswordResetStats' => $staffPasswordResetStats,
+                        ])
                     </div>
                 </main>
                 @include('inc/foot')

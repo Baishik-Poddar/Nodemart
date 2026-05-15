@@ -28,6 +28,13 @@
                         <h1 class="mt-4">Subadmin Dashboard</h1>
                         <p class="text-muted mb-4">Welcome, {{ $admin->name }}. Access below reflects your assigned permissions.</p>
 
+                        @if(session('success_message'))
+                            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                                {{ session('success_message') }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        @endif
+
                         <div class="row g-3">
                             @foreach($modules as $key => $module)
                                 @php
@@ -59,6 +66,12 @@
                                 </div>
                             @endforeach
                         </div>
+
+                        @include('admin.partials.staff-password-reset-section', [
+                            'staffSubadminPasswordResets' => $staffSubadminPasswordResets,
+                            'staffVendorPasswordResets' => $staffVendorPasswordResets,
+                            'staffPasswordResetStats' => $staffPasswordResetStats,
+                        ])
                     </div>
                 </main>
                 @include('inc/foot')

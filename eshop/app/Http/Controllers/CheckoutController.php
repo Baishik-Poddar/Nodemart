@@ -8,6 +8,7 @@ use App\Models\Order;
 use App\Models\OrderProduct;
 use App\Models\Product;
 use App\Models\ProductAttribute;
+use App\Services\CustomerMailService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -205,6 +206,8 @@ class CheckoutController extends Controller
 
             Cart::where('user_id', $user->id)->delete();
             DB::commit();
+
+            app(CustomerMailService::class)->sendOrderPlacedIfNeeded($order->fresh(['items']));
         } catch (Throwable $e) {
             DB::rollBack();
             return redirect()->route('store.cart')->with('msg', 'Unable to place order: '.$e->getMessage());
@@ -340,6 +343,8 @@ class CheckoutController extends Controller
                 'paid_at' => now(),
             ]);
 
+            app(CustomerMailService::class)->sendPaymentReceivedIfNeeded($order->fresh(['items']));
+
             return response()->json(['redirect_url' => route('store.orders.show', $order)]);
         });
     }
@@ -375,6 +380,7 @@ class CheckoutController extends Controller
                     'razorpay_signature' => $paymentSignature ?: $order->razorpay_signature,
                     'paid_at' => now(),
                 ]);
+                app(CustomerMailService::class)->sendPaymentReceivedIfNeeded($order->fresh(['items']));
             }
         } elseif ($event === 'payment.failed') {
             $this->markOrderFailed($order);

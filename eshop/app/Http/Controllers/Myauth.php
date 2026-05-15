@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Services\CustomerMailService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rules\Password;
@@ -30,6 +31,8 @@ class Myauth extends Controller
 
         Auth::login($user);
 
+        app(CustomerMailService::class)->sendWelcomeIfNeeded($user->fresh());
+
         return redirect()->route('store.search')->with('success', 'Welcome, '.$user->name.'!');
     }
 
@@ -49,6 +52,7 @@ class Myauth extends Controller
             return redirect()->route('mylogin')->with('msg', 'Invalid login.');
         }
 
+        app(CustomerMailService::class)->sendWelcomeIfNeeded(Auth::user());
 
         return redirect()->route('store.search');
     }

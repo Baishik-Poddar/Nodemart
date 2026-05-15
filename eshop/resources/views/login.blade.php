@@ -35,6 +35,12 @@
                                     </div>
                                 @endif
 
+                                @if(session('status'))
+                                    <div class="alert alert-success">
+                                        {{ session('status') }}
+                                    </div>
+                                @endif
+
                                 <!-- LOGIN FORM -->
                                 <form method="POST" action="{{ route('login_check') }}">
                                     @csrf
@@ -59,6 +65,8 @@
                             <div class="card-footer text-center py-3">
                                 <div class="small">
                                     <a href="{{ route('store.home') }}">← Back to store</a>
+                                    <span class="text-muted"> · </span>
+                                    <a href="{{ route('password.request') }}">Forgot password?</a>
                                     <span class="text-muted"> · </span>
                                     <a href="{{ url('/reg') }}">Need an account? Sign up!</a>
                                 </div>

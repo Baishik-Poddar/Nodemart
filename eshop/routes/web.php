@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Crudc;
 use App\Http\Controllers\Myauth;
+use App\Http\Controllers\StaffForgotPasswordController;
 use App\Http\Controllers\StorefrontController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\WishlistController;
@@ -13,8 +14,11 @@ use App\Http\Controllers\Admin\BrandController;
 use App\Http\Controllers\Admin\CmsPageController;
 use App\Http\Controllers\Admin\CouponController;
 use App\Http\Controllers\Admin\ProductController;
+use App\Http\Controllers\Admin\StaffPasswordResetRequestController;
 use App\Http\Controllers\Admin\VendorApprovalController;
 use App\Http\Controllers\Admin\OrderController;
+use App\Http\Controllers\Auth\ForgotPasswordController;
+use App\Http\Controllers\Auth\ResetPasswordController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\Vendor\DashboardController as VendorDashboardController;
 use App\Http\Controllers\Vendor\ProductController as VendorProductController;
@@ -38,6 +42,10 @@ Route::middleware('guest')->group(function ()
     Route::get('/reg', [Myauth::class, 'reg']);
     Route::post('/regins', [Myauth::class, 'regins'])->name('signup');
     Route::get('/login', [Myauth::class, 'login'])->name('mylogin');
+    Route::get('/forgot-password', [ForgotPasswordController::class, 'showLinkRequestForm'])->name('password.request');
+    Route::post('/forgot-password', [ForgotPasswordController::class, 'sendResetLinkEmail'])->name('password.email');
+    Route::get('/reset-password/{token}', [ResetPasswordController::class, 'showResetForm'])->name('password.reset');
+    Route::post('/reset-password', [ResetPasswordController::class, 'reset'])->name('password.update');
 });
 Route::post('/login_check', [Myauth::class, 'login_check'])->name('login_check');
 Route::get('/logout', [Myauth::class, 'logout'])->name('customer.logout');
@@ -68,6 +76,11 @@ Route::get('/subadmin/login', [RoleAuthController::class, 'showSubadminLogin'])-
 Route::post('/subadmin/login', [RoleAuthController::class, 'loginSubadmin'])->name('subadmin.login.post');
 Route::get('/vendor/login', [RoleAuthController::class, 'showVendorLogin'])->name('vendor.login');
 Route::post('/vendor/login', [RoleAuthController::class, 'loginVendor'])->name('vendor.login.post');
+
+Route::get('/subadmin/forgot-password', [StaffForgotPasswordController::class, 'showSubadmin'])->name('subadmin.forgot_password');
+Route::post('/subadmin/forgot-password', [StaffForgotPasswordController::class, 'submitSubadmin'])->name('subadmin.forgot_password.submit');
+Route::get('/vendor/forgot-password', [StaffForgotPasswordController::class, 'showVendor'])->name('vendor.forgot_password');
+Route::post('/vendor/forgot-password', [StaffForgotPasswordController::class, 'submitVendor'])->name('vendor.forgot_password.submit');
 
 Route::pattern('subadminId', '[0-9]+');
 Route::pattern('product', '[0-9]+');
@@ -160,6 +173,9 @@ Route::prefix('admin')->group(function ()
         Route::get('/update-role/{id}', [AdminController::class, 'updateRole'])->middleware('superadmin');
         // Get route for Updating roles of subadmins
         Route::post('/update-role/request', [AdminController::class, 'updateRoleRequest'])->middleware('superadmin');
+        Route::post('staff-password-reset-requests/{staffPasswordResetRequest}/complete', [StaffPasswordResetRequestController::class, 'complete'])->name('admin.staff_password_reset_requests.complete');
+        Route::post('staff-password-reset-requests/{staffPasswordResetRequest}/dismiss', [StaffPasswordResetRequestController::class, 'dismiss'])->name('admin.staff_password_reset_requests.dismiss');
+
         //Log out
         Route::get('logout', [AdminController::class, 'destroy'])->name('admin.logout');
     });

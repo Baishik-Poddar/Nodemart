@@ -14,6 +14,7 @@ use App\Http\Requests\Admin\PasswordRequest;
 use App\Http\Requests\Admin\SubadminRequest;
 use App\Http\Requests\Admin\DetailRequest;
 use App\Models\Product;
+use App\Models\StaffPasswordResetRequest;
 use App\Services\Admin\AdminService;
 use Session;
 
@@ -261,6 +262,39 @@ class AdminController extends Controller
     public function subadminDashboard()
     {
         abort_unless(Auth::guard('admin')->user()?->role === 'subadmin', 403);
-        return view('admin.subadmin_dashboard');
+        $admin = Auth::guard('admin')->user();
+
+        $staffSubadminPasswordResets = collect();
+        $staffVendorPasswordResets = collect();
+        $staffPasswordResetStats = [
+            'subadmin_pending' => 0,
+            'vendor_pending' => 0,
+            'completed_week' => 0,
+        ];
+
+        if ($admin->hasAnyModuleAccess('vendors')) {
+            $staffPasswordResetStats['vendor_pending'] = StaffPasswordResetRequest::query()
+                ->where('role', 'vendor')
+                ->where('status', 'pending')
+                ->count();
+            $staffPasswordResetStats['completed_week'] = StaffPasswordResetRequest::query()
+                ->where('role', 'vendor')
+                ->where('status', 'completed')
+                ->where('resolved_at', '>=', now()->subDays(7))
+                ->count();
+
+            $staffVendorPasswordResets = StaffPasswordResetRequest::query()
+                ->with('admin')
+                ->where('role', 'vendor')
+                ->where('status', 'pending')
+                ->orderByDesc('created_at')
+                ->get();
+        }
+
+        return view('admin.subadmin_dashboard', compact(
+            'staffSubadminPasswordResets',
+            'staffVendorPasswordResets',
+            'staffPasswordResetStats'
+        ));
     }
 }

@@ -53,6 +53,15 @@
                                         <button type="submit" class="btn btn-primary">Sign in</button>
                                     </div>
                                 </form>
+                                @if(($role ?? '') === 'subadmin')
+                                    <p class="small text-center mt-3 mb-0">
+                                        <a href="{{ route('subadmin.forgot_password') }}">Forgot password?</a>
+                                    </p>
+                                @elseif(($role ?? '') === 'vendor')
+                                    <p class="small text-center mt-3 mb-0">
+                                        <a href="{{ route('vendor.forgot_password') }}">Forgot password?</a>
+                                    </p>
+                                @endif
                             </div>
                         </div>
                     </div>

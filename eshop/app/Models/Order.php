@@ -31,6 +31,8 @@ class Order extends Model
         'billing_country',
         'billing_pincode',
         'paid_at',
+        'order_placed_email_sent_at',
+        'payment_received_email_sent_at',
     ];
 
     protected $casts = [
@@ -38,6 +40,8 @@ class Order extends Model
         'shipping_charges' => 'decimal:2',
         'coupon_amount' => 'decimal:2',
         'paid_at' => 'datetime',
+        'order_placed_email_sent_at' => 'datetime',
+        'payment_received_email_sent_at' => 'datetime',
     ];
 
     public function user()

@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\StaffPasswordResetRequest;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class Crudc extends Controller
 {
@@ -24,13 +26,71 @@ class Crudc extends Controller
         $totalApprovedProducts = Product::query()->where('status', 1)->count();
         $totalRejectedProducts = Product::query()->where('status', 2)->count();
 
+        $admin = Auth::guard('admin')->user();
+        $staffSubadminPasswordResets = collect();
+        $staffVendorPasswordResets = collect();
+        $staffPasswordResetStats = [
+            'subadmin_pending' => 0,
+            'vendor_pending' => 0,
+            'completed_week' => 0,
+        ];
+
+        if ($admin?->isSuperadmin()) {
+            $staffPasswordResetStats['subadmin_pending'] = StaffPasswordResetRequest::query()
+                ->where('role', 'subadmin')
+                ->where('status', 'pending')
+                ->count();
+            $staffPasswordResetStats['vendor_pending'] = StaffPasswordResetRequest::query()
+                ->where('role', 'vendor')
+                ->where('status', 'pending')
+                ->count();
+            $staffPasswordResetStats['completed_week'] = StaffPasswordResetRequest::query()
+                ->where('status', 'completed')
+                ->where('resolved_at', '>=', now()->subDays(7))
+                ->count();
+
+            $staffSubadminPasswordResets = StaffPasswordResetRequest::query()
+                ->with('admin')
+                ->where('role', 'subadmin')
+                ->where('status', 'pending')
+                ->orderByDesc('created_at')
+                ->get();
+
+            $staffVendorPasswordResets = StaffPasswordResetRequest::query()
+                ->with('admin')
+                ->where('role', 'vendor')
+                ->where('status', 'pending')
+                ->orderByDesc('created_at')
+                ->get();
+        } elseif ($admin?->hasAnyModuleAccess('vendors')) {
+            $staffPasswordResetStats['vendor_pending'] = StaffPasswordResetRequest::query()
+                ->where('role', 'vendor')
+                ->where('status', 'pending')
+                ->count();
+            $staffPasswordResetStats['completed_week'] = StaffPasswordResetRequest::query()
+                ->where('role', 'vendor')
+                ->where('status', 'completed')
+                ->where('resolved_at', '>=', now()->subDays(7))
+                ->count();
+
+            $staffVendorPasswordResets = StaffPasswordResetRequest::query()
+                ->with('admin')
+                ->where('role', 'vendor')
+                ->where('status', 'pending')
+                ->orderByDesc('created_at')
+                ->get();
+        }
+
         return view("a", compact(
             'vendorProductSummary',
             'platformPendingCount',
             'platformApprovedCount',
             'totalPendingProducts',
             'totalApprovedProducts',
-            'totalRejectedProducts'
+            'totalRejectedProducts',
+            'staffSubadminPasswordResets',
+            'staffVendorPasswordResets',
+            'staffPasswordResetStats'
         ));
     }
     // Categories
